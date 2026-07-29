@@ -1,0 +1,30 @@
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE and Editor Files
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Kubernetes / Cloud Credentials & Temporary Files
+*.kubeconfig
+kubeconfig
+*.pem
+*.key
+*.crt
+*.log
+
+# Helm / Local Artifacts
+charts/*.tgz
+.helm/

@@ -1,0 +1,37 @@
+# ==========================================
+# 1. GATEWAY RESOURCE (Triggers AWS NLB & Proxy)
+# ==========================================
+apiVersion: gateway.networking.k8s.io/v1 # Kubernetes Gateway API group specification
+kind: Gateway                           # Requests creation of ingress infrastructure
+metadata:
+  name: envoy-gateway                   # Unique name for this Gateway instance
+  namespace: default                    # Namespace where the Gateway resource resides
+spec:
+  gatewayClassName: eg                  # Binds to the Envoy Gateway Controller (installed via Helm)
+  listeners:
+  - name: http-listener                 # Identifier for this traffic listener
+    protocol: HTTP                      # Accepts standard unencrypted HTTP traffic
+    port: 80                            # Listens on port 80 externally on the AWS Load Balancer
+    allowedRoutes:
+      namespaces:
+        from: Same                      # Allows HTTPRoutes in the same namespace to bind to this listener
+---
+# ==========================================
+# 2. HTTPROUTE RESOURCE (Layer 7 Routing Logic)
+# ==========================================
+apiVersion: gateway.networking.k8s.io/v1 # Kubernetes Gateway API group specification
+kind: HTTPRoute                         # Specifies Layer 7 routing rules
+metadata:
+  name: go-app-route                    # Unique name for this HTTPRoute resource
+  namespace: default                    # Namespace matching Gateway and Service resources
+spec:
+  parentRefs:
+  - name: envoy-gateway                 # Attaches this route to the 'envoy-gateway' instance above
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /                        # Captures all incoming HTTP paths (e.g., http://<NLB-DNS>/)
+    backendRefs:
+    - name: go-app-svc                  # Directs matched traffic to our Kubernetes Service
+      port: 9898                        # Target backend service port

@@ -1,0 +1,6 @@
+apiVersion: gateway.networking.k8s.io/v1 # Standard K8s Gateway API group
+kind: GatewayClass                      # Cluster-scoped resource defining an Ingress infrastructure class
+metadata:
+  name: eg                              # Name referenced by Gateway objects under gatewayClassName
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller # Directs K8s to Envoy Gateway Controller

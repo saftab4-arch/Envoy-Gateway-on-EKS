@@ -1,0 +1,13 @@
+apiVersion: v1        # Defines the core v1 API group for fundamental K8s objects
+kind: Service         # Specifies that this resource is a Service (handles discovery & abstraction)
+metadata:
+  name: go-app-svc    # The unique DNS name of the Service inside the cluster
+  namespace: default  # Must match the namespace of your deployment Pods
+spec:
+  type: ClusterIP     # Internal cluster IP (Envoy Gateway uses this for endpoint discovery)
+  selector:
+    app: go-app       # Finds all Pods with label app=go-app and tracks their pod IPs (192.168.2.32 & 192.168.37.195)
+  ports:
+  - name: http        # Descriptive label for this port definition
+    port: 9898        # Port exposed on the virtual ClusterIP but we will be using envoy proxy for routing directly to pods
+    targetPort: 9898  # Container port on the target podinfo container where traffic will route

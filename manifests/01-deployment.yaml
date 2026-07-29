@@ -1,0 +1,23 @@
+apiVersion: apps/v1  # Defines the Kubernetes API group and version for Workload resources
+kind: Deployment     # Specifies that this resource is a Deployment (manages Pod lifecycle and replicas)
+metadata:
+  name: go-app-deployment # The unique name of this Deployment in the cluster
+  namespace: default      # The namespace where this Deployment and its Pods will live
+spec:
+  replicas: 2             # Runs 2 Pod instances across our worker nodes for high availability
+  selector:
+    matchLabels:
+      app: go-app         # Tells the Deployment manager which Pods belong to it (matches template label)
+  template:
+    metadata:
+      labels:
+        app: go-app       # Key-value label assigned to all created Pods (used by Service selector)
+    spec:
+      containers:
+      - name: go-app-container              # The container name inside the Pod
+        image: ghcr.io/stefanprodan/podinfo:6.4.0 # Lightweight Go microservice image with a web UI/API
+        ports:
+        - containerPort: 9898               # The port inside the container where the Go app listens
+        env:
+        - name: PODINFO_UI_COLOR
+          value: "#3b82f6"                  # Configures a custom blue color for the microservice UI
